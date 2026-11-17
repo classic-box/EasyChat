@@ -29,6 +29,7 @@ AddCSLuaFile("easychat/client/vgui/chathud_font_editor_panel.lua")
 
 if CLIENT then
 	include("easychat/client/font_extensions.lua")
+	include("easychat/client/cef_detection.lua")
 end
 
 include("easychat/easychat.lua")
