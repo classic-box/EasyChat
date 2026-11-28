@@ -256,6 +256,8 @@ if CLIENT then
 			else
 				if reason == "Disconnect by user." then
 					reason = "Игрок вышел"
+				elseif reason == "Client left game (Steam auth ticket has been canceled)" then
+					reason = "Ключ авторизации был отменен"
 				elseif string.EndsWith(reason, "timed out") then
 					reason = "Потеря подключения"
 				elseif string.StartsWith(reason, "\nВы были заблокированы на сервере") or string.StartsWith(reason, "\nBanned for") then
