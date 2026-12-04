@@ -1173,6 +1173,10 @@ local function create_default_settings()
 					notification.AddLegacy("Бинарный модуль Ollama не установлен", NOTIFY_ERROR, 3)
 					surface.PlaySound("buttons/button11.wav")
 					return
+				elseif EasyChat.Translator:IsOllamaOutdated() then
+					notification.AddLegacy(EasyChat.Translator:GetOllamaOutdatedText(), NOTIFY_ERROR, 5)
+					surface.PlaySound("buttons/button11.wav")
+					return
 				elseif not Ollama or not Ollama.IsRunning() then
 					notification.AddLegacy("Ollama не запущен. Пожалуйста запустите Ollama сервер", NOTIFY_ERROR, 3)
 					surface.PlaySound("buttons/button11.wav")
@@ -1197,6 +1201,9 @@ local function create_default_settings()
 
 			if not util.IsBinaryModuleInstalled("ollama") then
 				ollama_status:SetText("Бинарный модуль Ollama не установлен")
+				ollama_status:SetTextColor(Color(220, 0, 0))
+			elseif EasyChat.Translator:IsOllamaOutdated() then
+				ollama_status:SetText(EasyChat.Translator:GetOllamaOutdatedText())
 				ollama_status:SetTextColor(Color(220, 0, 0))
 			elseif not Ollama or not Ollama.IsRunning() then
 				ollama_status:SetText("Ollama сервер не запущен(" .. EC_TRANSLATE_OLLAMA_URL:GetString() .. ")")
