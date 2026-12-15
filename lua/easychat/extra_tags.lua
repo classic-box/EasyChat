@@ -806,5 +806,3 @@ function mc_color_part:Draw(ctx)
 end
 
 chathud:RegisterPart("mccol", mc_color_part, "[&\xc2]\xa7?([0-9a-fr])")
-
-return "ChatHUD Extra Tags"

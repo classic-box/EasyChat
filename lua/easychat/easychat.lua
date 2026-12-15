@@ -240,6 +240,7 @@ if SERVER then
 	function EasyChat.Init()
 		EasyChat.Transliterator = include("easychat/unicode_transliterator.lua")
 		EasyChat.ChatHUD = include("easychat/chathud.lua")
+		include("easychat/extra_tags.lua")
 		include("easychat/markup.lua")
 
 		safe_hook_run("ECPreLoadModules")
@@ -541,6 +542,7 @@ if CLIENT then
 
 	include("easychat/client/blur_panel.lua")
 	include("easychat/client/settings.lua")
+	include("easychat/extra_tags.lua")
 	include("easychat/markup.lua")
 
 	local ec_tabs = {}
@@ -1700,6 +1702,7 @@ if CLIENT then
 		EasyChat.ModeCount = 0
 
 		include("easychat/client/settings.lua")
+		include("easychat/extra_tags.lua")
 		include("easychat/markup.lua")
 
 		ec_convars = {}
