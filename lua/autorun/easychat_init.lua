@@ -27,5 +27,8 @@ AddCSLuaFile("easychat/client/vgui/chat_tab.lua")
 AddCSLuaFile("easychat/client/vgui/settings_menu.lua")
 AddCSLuaFile("easychat/client/vgui/chathud_font_editor_panel.lua")
 
-include("easychat/client/font_extensions.lua")
+if CLIENT then
+	include("easychat/client/font_extensions.lua")
+end
+
 include("easychat/easychat.lua")
