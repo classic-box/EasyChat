@@ -1,32 +1,3 @@
-local EASYCHAT_AUTO_COMPLETION = "EASY_CHAT_MODULE_CMDS_AUTO_COMPLETION"
-
-if SERVER and istable(_G.aowl) then
-	util.AddNetworkString(EASYCHAT_AUTO_COMPLETION)
-
-	net.Receive(EASYCHAT_AUTO_COMPLETION, function(_, ply)
-		local cmds_str = ""
-		if istable(_G.aowl.cmds) then
-			for cmd_name in pairs(aowl.cmds) do
-				cmds_str = string.format("%s,%s", cmds_str, cmd_name)
-			end
-		elseif istable(_G.aowl.Commands) then
-			for cmd_name in pairs(aowl.Commands) do
-				cmds_str = string.format("%s,%s", cmds_str, cmd_name)
-			end
-		elseif istable(_G.aowl.commands) then
-			for cmd_name in pairs(aowl.commands) do
-				cmds_str = string.format("%s,%s", cmds_str, cmd_name)
-			end
-		end
-
-		EasyChat.RunOnNextFrame(function()
-			net.Start(EASYCHAT_AUTO_COMPLETION)
-			net.WriteString(cmds_str)
-			net.Send(ply)
-		end)
-	end)
-end
-
 if CLIENT then
 	local EC_CMDS_SUGGESTIONS = CreateConVar("easychat_cmd_suggestions", "1", FCVAR_ARCHIVE, "Shows suggestions for commands")
 	EasyChat.RegisterConvar(EC_CMDS_SUGGESTIONS, "Отображать автозаполнение для команд")
@@ -113,74 +84,6 @@ if CLIENT then
 		hook.Add("UCLChanged", "EasyChatULXCmdRefresh", function()
 			EasyChat.CmdSuggestions:AddSuggestionHandler("ULX", "!", generate_ulx_cmds_lookup(), 9999)
 		end)
-	elseif istable(_G.FAdmin) then
-		hook.Remove("ChatTextChanged", "FAdmin_Chat_autocomplete")
-		hook.Remove("HUDPaint", "FAdmin_Chat_autocomplete")
-		hook.Remove("OnChatTab", "FAdmin_Chat_autocompletRemove")
-
-		local fadmin_cmds = {}
-		for cmd_name, cmd in pairs(FAdmin.Commands.List) do
-			fadmin_cmds[cmd_name] = cmd.ExtraArgs or {}
-		end
-
-		EasyChat.CmdSuggestions:AddSuggestionHandler("FAdmin", "/", fadmin_cmds)
-	elseif istable(_G.sam) and istable(_G.sam.command) then
-		local function generate_sam_cmds_lookup()
-			local sam_cmds = {}
-			for _, cmd in pairs(sam.command:get_commands()) do
-				local cmd_args = {}
-				for _, arg in pairs(cmd.args) do
-					table.insert(cmd_args, arg.name)
-				end
-
-				sam_cmds[cmd.name] = cmd_args
-				for _, alias in pairs(cmd.aliases) do
-					sam_cmds[alias] = cmd_args
-				end
-			end
-
-			return sam_cmds
-		end
-
-		EasyChat.CmdSuggestions:AddSuggestionHandler("sam", "[!%~]", generate_sam_cmds_lookup())
-	elseif istable(_G.aowl) then
-		net.Receive(EASYCHAT_AUTO_COMPLETION, function()
-			local aowl_cmds = {}
-			local cmds_str = net.ReadString()
-			if aowl.cmds then
-				for cmd_name in pairs(aowl.cmds) do
-					aowl_cmds[cmd_name] = {}
-				end
-			elseif aowl.Commands then
-				for cmd_name in pairs(aowl.Commands) do
-					aowl_cmds[cmd_name] = {}
-				end
-			elseif aowl.commands then
-				for cmd_name in pairs(aowl.commands) do
-					aowl_cmds[cmd_name] = {}
-				end
-			end
-
-			local srv_cmds = string.Split(cmds_str, ",")
-			for _, cmd_name in ipairs(srv_cmds) do
-				aowl_cmds[cmd_name] = {}
-			end
-
-			EasyChat.CmdSuggestions:AddSuggestionHandler("aowl", aowl.Prefix or aowl.prefix or "[!/%.]", aowl_cmds)
-		end)
-
-		hook.Add("StartChat", hook_name, function()
-			net.Start(EASYCHAT_AUTO_COMPLETION)
-			net.SendToServer()
-			hook.Remove("StartChat", hook_name)
-		end)
-	elseif istable(_G.Mercury) and istable(_G.Mercury.Commands) and istable(_G.Mercury.Commands.CommandTable) then
-		local mercury_cmds = {}
-		for cmd_name in pairs(Mercury.Commands.CommandTable) do
-			mercury_cmds[cmd_name] = {}
-		end
-
-		EasyChat.CmdSuggestions:AddSuggestionHandler("Mercury", "[!/@]", mercury_cmds)
 	end
 
 	local ChatCommands = list.Get("ChatCommands")
