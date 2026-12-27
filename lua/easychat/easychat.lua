@@ -2144,18 +2144,21 @@ if CLIENT then
 
 			local argv, open_quote = ULib.splitArgs(args)
 			local index = #argv
+
 			for _, arg in ipairs(cmd.args) do
 				if arg.invisible or arg.type.invisible then continue end
 
 				index = index - 1
-				if index ~= 0 then continue end
-				if arg.type ~= ULib.cmds.PlayerArg and arg.type ~= ULib.cmds.PlayersArg then return end
 
-				if open_quote then
-					return string.match(text, "^(.*)\""), true
+				if index == 0 then
+					if arg.type ~= ULib.cmds.PlayerArg and arg.type ~= ULib.cmds.PlayersArg then return end
+
+					if open_quote then
+						return string.match(text, "^(.*)\""), true
+					end
+
+					return string.match(text, "^(.*%s)%S+$")
 				end
-
-				return string.match(text, "^(.*%s)%S+$")
 			end
 		end
 
