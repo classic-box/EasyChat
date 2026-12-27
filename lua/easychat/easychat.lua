@@ -2117,35 +2117,111 @@ if CLIENT then
 			close_chatbox(true)
 		end
 
+		local function find_ulx_command(alias)
+			local commands = ULib.cmds.translatedCmds
+			local name = "ulx " .. string.sub(alias, 2)
+			local cmd = commands[name]
+
+			if cmd and (cmd.opposite == name or table.HasValue(cmd.say_cmd or {}, alias)) then
+				return cmd
+			end
+
+			for _, candidate in pairs(commands) do
+				if candidate.say_cmd and table.HasValue(candidate.say_cmd, alias) then
+					return candidate
+				end
+			end
+		end
+
+		local function get_ulx_target_prefix(text)
+			if not ULib or not ULib.cmds or not ulx then return end
+
+			local alias, args = string.match(text, "^%s*(!%S+)%s+(.*)$")
+			if not alias then return end
+
+			local cmd = find_ulx_command(string.lower(alias))
+			if not cmd then return end
+
+			local argv, open_quote = ULib.splitArgs(args)
+			local index = #argv
+			for _, arg in ipairs(cmd.args) do
+				if arg.invisible or arg.type.invisible then continue end
+
+				index = index - 1
+				if index ~= 0 then continue end
+				if arg.type ~= ULib.cmds.PlayerArg and arg.type ~= ULib.cmds.PlayersArg then return end
+
+				if open_quote then
+					return string.match(text, "^(.*)\""), true
+				end
+
+				return string.match(text, "^(.*%s)%S+$")
+			end
+		end
+
+		local function format_ulx_target(ply, open_quote)
+			local nick = ply:Nick()
+
+			if string.find(nick, "[\"%c,]") or string.find(nick, "^[!@#$%%%^*]") then
+				local id = ULib.getUniqueIDForPlayer(ply)
+				if not id then return end
+
+				return "$" .. id
+			end
+
+			if open_quote or string.find(nick, "[^%w_]") then
+				return string.format("\"%s\"", nick)
+			end
+
+			return nick
+		end
+
 		local function nick_completion(text)
 			if EC_GM_COMPLETE:GetBool() then return end
 			if not EC_NICK_COMPLETE:GetBool() then return end
 
-			local words = string.Split(text, " ")
-			local last_word = words[#words]
+			local target_prefix, open_quote = get_ulx_target_prefix(text)
+			local prefix = target_prefix or string.match(text, "^(.* )") or ""
+			local last_word = string.sub(text, #prefix + 1)
+
+			if open_quote then
+				last_word = string.sub(last_word, 2)
+			end
+
+			if last_word == "" then
+				return
+			end
 
 			local prioritize_nicks = EC_NICK_PRIORITIZE:GetBool()
-			local max_perc = 0
-			local res
+			local pattern = string.PatternSafe(string.lower(last_word))
+			local best_score = 0
+			local best_player
+
 			for _, ply in player.Iterator() do
 				local nick = ply:Nick()
-				local match = string.match(string.lower(nick), string.PatternSafe(string.lower(last_word)))
-				if match and not string.EndsWith(text, nick) then
-					local perc = #match / #nick
-					local consider_match = perc > 0.5 or #match >= 3
-					if prioritize_nicks then consider_match = true end
-					if perc == 1 then consider_match = false end -- we dont want to complete things that already are
-					if consider_match and perc > max_perc then
-						max_perc = perc
-						res = nick
-					end
+				local match = string.match(string.lower(nick), pattern)
+
+				if not match then continue end
+				if not open_quote and string.EndsWith(text, nick) then continue end
+
+				local score = #match / #nick
+
+				if score == 1 and not open_quote then continue end
+				if not prioritize_nicks and score <= 0.5 and #match < 3 then continue end
+
+				if score > best_score then
+					best_score = score
+					best_player = ply
 				end
 			end
 
-			if res then
-				words[#words] = res
-				return table.concat(words, " ")
-			end
+			if not best_player then return end
+			if not target_prefix then return prefix .. best_player:Nick() end
+
+			local target = format_ulx_target(best_player, open_quote)
+			if not target then return end
+
+			return prefix .. target
 		end
 
 		local completion_blacklist = {
