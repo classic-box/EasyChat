@@ -226,15 +226,9 @@ function SETTINGS:CreateBooleanSetting(panel, description)
 		local outline_color = EasyChat.TabOutlineColor
 		local knob_x = is_on and (w - h + pad) or pad
 
-		surface.SetDrawColor(bg_color)
-		surface.DrawRect(0, 0, w, h)
-
-
-		surface.SetDrawColor(outline_color)
-		surface.DrawOutlinedRect(0, 0, w, h, 2)
-
-		surface.SetDrawColor(knob_color)
-		surface.DrawRect(knob_x, pad, h - pad * 2, h - pad * 2)
+		local size = h - pad * 2
+		EasyChat.DrawControlBox(w, h, bg_color, outline_color, 2)
+		EasyChat.DrawWindowBox(knob_x, pad, size, size, knob_color, nil, true, true, true, true)
 	end
 
 	toggle.DoClick = function(self)
@@ -268,10 +262,7 @@ function SETTINGS:CreateActionSetting(panel, name)
 				sec_color = Color(255 - sec_color.r, 255 - sec_color.g, 255 - sec_color.b, 255 - sec_color.a)
 			end
 
-			surface.SetDrawColor(prim_color)
-			surface.DrawRect(0, 0, w, h)
-			surface.SetDrawColor(sec_color)
-			surface.DrawOutlinedRect(0, 0, w, h)
+			EasyChat.DrawControlBox(w, h, prim_color, sec_color)
 		end
 	end
 
@@ -426,11 +417,7 @@ function SETTINGS:CreateListSetting(panel, name)
 			column.Header:SetFont("ECSettingsFont")
 			column.Header:SetTextColor(EasyChat.TextColor)
 			column.Header.Paint = function(self, w, h)
-				surface.SetDrawColor(EasyChat.OutlayColor)
-				surface.DrawRect(0, 0, w, h)
-
-				surface.SetDrawColor(EasyChat.TabOutlineColor)
-				surface.DrawOutlinedRect(0, 0, w, h)
+				EasyChat.DrawControlBox(w, h, EasyChat.OutlayColor, EasyChat.TabOutlineColor)
 			end
 
 			return column
@@ -491,17 +478,16 @@ function SETTINGS:AddCategory(category_name, icon)
 				EasyChat.TabOutlineColor.a == 0
 					and EasyChat.OutlayColor
 					or EasyChat.TabOutlineColor
-			surface.SetDrawColor(line_col)
-			surface.DrawLine(0, h - 1, w, h - 1)
-
-			if self:IsHovered() then
-				surface.DrawRect(0, 0, w, h)
+			local active = self == categories:GetActiveButton()
+			if not active or not (classicbox and classicbox.rndx) then
+				surface.SetDrawColor(line_col)
+				surface.DrawLine(0, h - 1, w, h - 1)
 			end
 
-			if self == categories:GetActiveButton() then
-				surface.SetDrawColor(color_white)
-				surface.DrawOutlinedRect(0, 0, w, h)
-				surface.DrawRect(w - 4, 0, 4, h)
+			EasyChat.DrawControlBox(w, h, self:IsHovered() and line_col, active and color_white)
+
+			if active then
+				EasyChat.DrawWindowBox(w - 4, 0, 4, h, color_white, nil, false, true, false, true)
 			end
 		end
 	end

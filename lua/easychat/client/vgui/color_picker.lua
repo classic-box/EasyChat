@@ -23,23 +23,12 @@ local PICKER = {
 		self.Mixer:SetColor(table.Copy(color_white))
 
 		if not EasyChat.UseDermaSkin then
-			self.Paint = function(_, w, h)
-				surface.SetDrawColor(EasyChat.TabColor)
-				surface.DrawRect(0, 0, w, h)
-
-				local line_col =
-					EasyChat.OutlayOutlineColor.a == 0
-						and EasyChat.OutlayColor
-						or EasyChat.OutlayOutlineColor
-				surface.SetDrawColor(line_col)
-				surface.DrawOutlinedRect(0, 0, w, h)
-			end
+			self.Paint = EasyChat.PaintPicker
 
 			self.BtnColor:SetTextColor(EasyChat.TextColor)
 			self.BtnColor:SetFont("EasyChatFont")
 			self.BtnColor.Paint = function(_, w, h)
-				surface.SetDrawColor(EasyChat.OutlayColor)
-				surface.DrawRect(0, 0, w, h)
+				EasyChat.DrawControlBox(w, h, EasyChat.OutlayColor)
 			end
 		else
 			self.Paint = function(self, w, h)

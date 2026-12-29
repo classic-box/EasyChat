@@ -2,7 +2,6 @@ local surface_SetDrawColor = _G.surface.SetDrawColor
 local surface_SetMaterial = _G.surface.SetMaterial
 local surface_DrawTexturedRect = _G.surface.DrawTexturedRect
 local surface_DrawRect = _G.surface.DrawRect
-local surface_DrawOutlinedRect = _G.surface.DrawOutlinedRect
 local surface_DrawLine = _G.surface.DrawLine
 
 local color_white = color_white
@@ -29,8 +28,12 @@ local PICKER = {
 
 		local black_color = Color(0, 0, 0)
 		self.Search.Paint = function(self, w, h)
-			surface_SetDrawColor(color_white)
-			surface_DrawRect(0, 0, w, h)
+			if EasyChat.UseDermaSkin then
+				surface_SetDrawColor(color_white)
+				surface_DrawRect(0, 0, w, h)
+			else
+				EasyChat.DrawControlBox(w, h, color_white)
+			end
 			self:DrawTextEntryText(black_color, EasyChat.OutlayColor, black_color)
 		end
 
@@ -39,16 +42,9 @@ local PICKER = {
 		self.ScrollPanel.Paint = function() end
 
 		if not EasyChat.UseDermaSkin then
-			self.Paint = function(_, w, h)
-				surface_SetDrawColor(EasyChat.TabColor)
-				surface_DrawRect(0, 0, w, h)
-
-				local line_col =
-					EasyChat.OutlayOutlineColor.a == 0
-						and EasyChat.OutlayColor
-						or EasyChat.OutlayOutlineColor
-				surface_SetDrawColor(line_col)
-				surface_DrawOutlinedRect(0, 0, w, h)
+			self.Paint = EasyChat.PaintPicker
+			if classicbox and classicbox.rndx then
+				self.ScrollPanel:DockMargin(0, 0, 0, 3)
 			end
 
 			local scrollbar = self.ScrollPanel:GetVBar()
@@ -59,9 +55,7 @@ local PICKER = {
 			end
 
 			scrollbar.btnGrip.Paint = function(_, w, h)
-				local outlay_col = EasyChat.OutlayColor
-				surface_SetDrawColor(outlay_col.r, outlay_col.g, outlay_col.b, 150)
-				surface_DrawRect(0, 0, w, h)
+				EasyChat.DrawControlBox(w, h, ColorAlpha(EasyChat.OutlayColor, 150))
 			end
 		else
 			self.Paint = function(self, w, h)
@@ -100,8 +94,7 @@ local PICKER = {
 
 				if not EasyChat.UseDermaSkin then
 					category.Header.Paint = function(_, w, h)
-						surface_SetDrawColor(EasyChat.OutlayColor)
-						surface_DrawRect(0, 0, w, h)
+						EasyChat.DrawControlBox(w, h, EasyChat.OutlayColor)
 					end
 				end
 
