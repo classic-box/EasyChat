@@ -417,7 +417,11 @@ function SETTINGS:CreateListSetting(panel, name)
 			column.Header:SetFont("ECSettingsFont")
 			column.Header:SetTextColor(EasyChat.TextColor)
 			column.Header.Paint = function(self, w, h)
-				EasyChat.DrawControlBox(w, h, EasyChat.OutlayColor, EasyChat.TabOutlineColor)
+				surface.SetDrawColor(EasyChat.OutlayColor)
+				surface.DrawRect(0, 0, w, h)
+
+				surface.SetDrawColor(EasyChat.TabOutlineColor)
+				surface.DrawOutlinedRect(0, 0, w, h)
 			end
 
 			return column
