@@ -10,7 +10,7 @@ local ScrW, ScrH = _G.ScrW, _G.ScrH
 local BLUR_CVAR = GetConVar("easychat_background_blur")
 local RADIUS = 3
 
-function EasyChat.DrawWindowBox(x, y, w, h, fill, border, tl, tr, bl, br)
+function EasyChat.DrawWindowBox(x, y, w, h, fill, border, tl, tr, bl, br, thickness)
 	local rndx = classicbox and classicbox.rndx
 
 	if rndx then
@@ -21,7 +21,7 @@ function EasyChat.DrawWindowBox(x, y, w, h, fill, border, tl, tr, bl, br)
 		end
 
 		if border then
-			rndx.DrawOutlined(RADIUS, x, y, w, h, border, 1, flags)
+			rndx.DrawOutlined(RADIUS, x, y, w, h, border, thickness or 1, flags)
 		end
 
 		return
@@ -34,8 +34,17 @@ function EasyChat.DrawWindowBox(x, y, w, h, fill, border, tl, tr, bl, br)
 
 	if border then
 		surface_SetDrawColor(border)
-		surface.DrawOutlinedRect(x, y, w, h)
+		surface.DrawOutlinedRect(x, y, w, h, thickness or 1)
 	end
+end
+
+function EasyChat.DrawControlBox(w, h, fill, border, thickness)
+	EasyChat.DrawWindowBox(0, 0, w, h, fill, border, true, true, true, true, thickness)
+end
+
+function EasyChat.PaintPicker(self, w, h)
+	local border = EasyChat.OutlayOutlineColor
+	EasyChat.DrawControlBox(w, h, EasyChat.TabColor, border.a == 0 and EasyChat.OutlayColor or border)
 end
 
 function EasyChat.PaintWindow(self, w, h, header_border)
