@@ -197,6 +197,8 @@ local MAIN_TAB = {
 				end
 			end
 
+			local chat_tab = self
+
 			local function btn_paint(self, w, h)
 				local col1, col2 = EasyChat.OutlayColor, EasyChat.TabOutlineColor
 				if self:IsHovered() then
@@ -204,10 +206,7 @@ local MAIN_TAB = {
 					col2 = Color(255 - col2.r, 255 - col2.g, 255 - col2.b, 255 - col2.a)
 				end
 
-				surface.SetDrawColor(col1)
-				surface.DrawRect(0, 0, w, h)
-				surface.SetDrawColor(col2)
-				surface.DrawOutlinedRect(0, 0, w, h)
+				EasyChat.DrawWindowBox(0, 0, w, h, col1, col2, false, false, self == chat_tab.BtnSwitch, self == chat_tab.BtnColorPicker)
 			end
 
 			self.BtnSwitch:SetTextColor(EasyChat.TextColor)

@@ -158,17 +158,7 @@ local EDITOR = {
 			self.FontScanlines.Label:SetTextColor(EasyChat.TextColor)
 
 			EasyChat.BlurPanel(self, 0, 0, 0, 0)
-			self.Paint = function(self, w, h)
-				surface.SetDrawColor(EasyChat.OutlayColor)
-				surface.DrawRect(0, 0, w, 25)
-
-				local tab_col = EasyChat.TabColor
-				surface.SetDrawColor(tab_col.r, tab_col.g, tab_col.b, tab_col.a)
-				surface.DrawRect(0, 25, w, h - 25)
-
-				surface.SetDrawColor(EasyChat.OutlayOutlineColor)
-				surface.DrawOutlinedRect(0, 0, w, h)
-			end
+			self.Paint = EasyChat.PaintWindow
 
 			self.ResetFont:SetTextColor(EasyChat.TextColor)
 			self.ApplyFont:SetTextColor(EasyChat.TextColor)

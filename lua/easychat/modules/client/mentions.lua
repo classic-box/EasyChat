@@ -147,17 +147,7 @@ local function create_mention_panel()
 
 		EasyChat.BlurPanel(frame, 0, 0, 0, 0)
 
-		frame.Paint = function(self, w, h)
-			surface.SetDrawColor(EasyChat.OutlayColor)
-			surface.DrawRect(0, 0, w, 25)
-
-			local tab_col = EasyChat.TabColor
-			surface.SetDrawColor(tab_col.r, tab_col.g, tab_col.b, tab_col.a)
-			surface.DrawRect(0, 25, w, h - 25)
-
-			surface.SetDrawColor(EasyChat.OutlayOutlineColor)
-			surface.DrawOutlinedRect(0, 0, w, h)
-		end
+		frame.Paint = EasyChat.PaintWindow
 
 		btn_ok:SetTextColor(EasyChat.TextColor)
 		btn_ok.Paint = function(self,w,h)

@@ -1,6 +1,5 @@
 local surface_SetDrawColor = _G.surface.SetDrawColor
 local surface_DrawRect = _G.surface.DrawRect
-local surface_DrawOutlinedRect = _G.surface.DrawOutlinedRect
 
 local CHATBOX = {
 	Init = function(self)
@@ -206,10 +205,7 @@ local CHATBOX = {
 
 			EasyChat.BlurPanel(self, 6, 0, -13, -5)
 			self.Paint = function(self, w, h)
-				surface_SetDrawColor(EasyChat.OutlayColor)
-				surface_DrawRect(6, 0, w - 13, 28)
-				surface_SetDrawColor(EasyChat.OutlayOutlineColor)
-				surface_DrawOutlinedRect(6, 0, w - 13, 28)
+				EasyChat.DrawWindowBox(6, 0, w - 13, 28, EasyChat.OutlayColor, EasyChat.OutlayOutlineColor, true, true)
 			end
 
 			self.BtnMaxim.Paint = function() end

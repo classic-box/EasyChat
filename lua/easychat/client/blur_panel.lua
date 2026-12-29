@@ -8,13 +8,56 @@ local render_UpdateScreenEffectTexture = _G.render.UpdateScreenEffectTexture
 local ScrW, ScrH = _G.ScrW, _G.ScrH
 
 local BLUR_CVAR = GetConVar("easychat_background_blur")
+local RADIUS = 3
+
+function EasyChat.DrawWindowBox(x, y, w, h, fill, border, tl, tr, bl, br)
+	local rndx = classicbox and classicbox.rndx
+
+	if rndx then
+		local flags = bit.bor(tl and 0 or rndx.NO_TL, tr and 0 or rndx.NO_TR, bl and 0 or rndx.NO_BL, br and 0 or rndx.NO_BR)
+
+		if fill then
+			rndx.Draw(RADIUS, x, y, w, h, fill, flags)
+		end
+
+		if border then
+			rndx.DrawOutlined(RADIUS, x, y, w, h, border, 1, flags)
+		end
+
+		return
+	end
+
+	if fill then
+		surface_SetDrawColor(fill)
+		surface.DrawRect(x, y, w, h)
+	end
+
+	if border then
+		surface_SetDrawColor(border)
+		surface.DrawOutlinedRect(x, y, w, h)
+	end
+end
+
+function EasyChat.PaintWindow(self, w, h, header_border)
+	EasyChat.DrawWindowBox(0, 0, w, 25, EasyChat.OutlayColor, header_border, true, true)
+	EasyChat.DrawWindowBox(0, 25, w, h - 25, EasyChat.TabColor, nil, false, false, true, true)
+	EasyChat.DrawWindowBox(0, 0, w, h, nil, EasyChat.OutlayOutlineColor, true, true, true, true)
+end
+
 local blur = Material("pp/blurscreen")
+
 local function blur_rect(x, y, w, h, layers, quality)
 	if not BLUR_CVAR then
 		BLUR_CVAR = GetConVar("easychat_background_blur")
 	end
 
 	if not BLUR_CVAR:GetBool() then return end
+	local rndx = classicbox and classicbox.rndx
+
+	if rndx then
+		rndx.Rect(x, y, w, h):Rad(RADIUS):Blur(0.4):Draw()
+		return
+	end
 
 	surface_SetMaterial(blur)
 	surface_SetDrawColor(255, 255, 255)

@@ -835,17 +835,7 @@ if CLIENT then
 
 			EasyChat.BlurPanel(frame, 0, 0, 0, 0)
 			frame.Paint = function(self, w, h)
-				surface.SetDrawColor(EasyChat.OutlayColor)
-				surface.DrawRect(0, 0, w, 25)
-
-				surface.SetDrawColor(EasyChat.TabColor)
-				surface.DrawRect(0, 25, w, h - 25)
-
-				surface.SetDrawColor(EasyChat.TabOutlineColor)
-				surface.DrawOutlinedRect(0, 0, w, 25)
-
-				surface.SetDrawColor(EasyChat.OutlayOutlineColor)
-				surface.DrawOutlinedRect(0, 0, w, h)
+				EasyChat.PaintWindow(self, w, h, EasyChat.TabOutlineColor)
 			end
 		end
 
@@ -1998,10 +1988,7 @@ if CLIENT then
 
 				if not EasyChat.UseDermaSkin then
 					function panel:Paint(w, h)
-						surface.SetDrawColor(EasyChat.TabColor)
-						surface.DrawRect(0, 0, w, h)
-						surface.SetDrawColor(EasyChat.TabOutlineColor)
-						surface.DrawOutlinedRect(0, 0, w, h)
+						EasyChat.DrawWindowBox(0, 0, w, h, EasyChat.TabColor, EasyChat.TabOutlineColor, false, false, true, true)
 					end
 
 					function tab.Tab:Paint(w, h)
