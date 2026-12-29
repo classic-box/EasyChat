@@ -87,8 +87,7 @@ function SETTINGS:Init()
 		self.btnClose.Paint = function() end
 
 		self.Categories.Paint = function(self, w, h)
-			surface.SetDrawColor(EasyChat.TabColor)
-			surface.DrawRect(0, 0, w, h)
+			EasyChat.DrawWindowBox(0, 0, w, h, EasyChat.TabColor, nil, false, false, true, true)
 
 			local nagivation_w = self.Navigation:GetWide()
 			local line_col =
@@ -101,16 +100,14 @@ function SETTINGS:Init()
 
 		EasyChat.BlurPanel(self, 0, 0, 0, 0)
 		self.Paint = function(self, w, h)
-			surface.SetDrawColor(EasyChat.OutlayColor)
-			surface.DrawRect(0, 0, w, 25)
+			EasyChat.DrawWindowBox(0, 0, w, 25, EasyChat.OutlayColor, nil, true, true)
 		end
 
 		self.PaintOver = function(self, w, h)
 			surface.SetDrawColor(EasyChat.TabOutlineColor)
 			surface.DrawLine(0, 25, w, 25)
 
-			surface.SetDrawColor(EasyChat.OutlayOutlineColor)
-			surface.DrawOutlinedRect(0, 0, w, h)
+			EasyChat.DrawWindowBox(0, 0, w, h, nil, EasyChat.OutlayOutlineColor, true, true, true, true)
 		end
 	end
 end
