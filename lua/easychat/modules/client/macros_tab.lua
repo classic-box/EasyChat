@@ -2,6 +2,14 @@ local color_white = color_white
 local black_color = Color(0, 0, 0)
 local macro_processor = EasyChat.MacroProcessor
 
+local function paint_macro_button(button, w, h, fill)
+	EasyChat.DrawControlBox(w, h, fill, EasyChat.TabOutlineColor)
+
+	if button:IsHovered() then
+		EasyChat.DrawControlBox(w, h, nil, EasyChat.TextColor)
+	end
+end
+
 local MACRO_PANEL = {
 	Init = function(self)
 		self:SetTall(160)
@@ -47,17 +55,22 @@ local MACRO_PANEL = {
 		self.Canvas = self:Add("DPanel")
 		self.Canvas:SetPos(20 + self.Value:GetWide(), 100)
 		self.Canvas:SetSize(130, 100)
-		self.Canvas.Paint = function(_, w, h)
-			surface.SetDrawColor(black_color)
-			surface.DrawRect(0, 0, w, h)
+		self.Canvas.Paint = function(canvas, w, h)
+			if EasyChat.UseDermaSkin then
+				surface.SetDrawColor(black_color)
+				surface.DrawRect(0, 0, w, h)
+			else
+				EasyChat.DrawControlBox(w, h, black_color)
+			end
 
-			if self.Markup then
-				self.Markup:Draw(w / 2 - self.Markup:GetWide() / 2, h / 2 - self.Markup:GetTall() / 2)
+			local mark = canvas:GetParent().Markup
+
+			if mark then
+				mark:Draw(w / 2 - mark:GetWide() / 2, h / 2 - mark:GetTall() / 2)
 			end
 
 			if not EasyChat.UseDermaSkin then
-				surface.SetDrawColor(EasyChat.TabOutlineColor)
-				surface.DrawOutlinedRect(0, 0, w, h)
+				EasyChat.DrawControlBox(w, h, nil, EasyChat.TabOutlineColor)
 			end
 		end
 
@@ -92,47 +105,28 @@ local MACRO_PANEL = {
 
 		if not EasyChat.UseDermaSkin then
 			self.Paint = function(self, w, h)
-				surface.SetDrawColor(EasyChat.OutlayColor)
-				surface.DrawRect(0, 0, w, h)
-
-				surface.SetDrawColor(EasyChat.TabOutlineColor)
-				surface.DrawOutlinedRect(0, 0, w, h)
+				EasyChat.DrawControlBox(w, h, EasyChat.OutlayColor, EasyChat.TabOutlineColor)
 			end
 
 			self.Title:SetTextColor(EasyChat.TextColor)
 
 			self.Value.Paint = function(self, w, h)
-				surface.SetDrawColor(color_white)
-				surface.DrawRect(0, 0, w, h)
-
+				EasyChat.DrawControlBox(w, h, color_white)
 				self:DrawTextEntryText(black_color, EasyChat.OutlayColor, black_color)
 			end
 
 			local function checkbox_paint(self, w, h)
 				if self:GetDisabled() then return end
 
-				surface.SetDrawColor(EasyChat.TabColor)
-				surface.DrawRect(0, 0, w, h)
+				EasyChat.DrawControlBox(w, h, EasyChat.TabColor, EasyChat.TabOutlineColor)
 
 				if self:GetChecked() then
-					surface.SetDrawColor(EasyChat.TextColor)
-					surface.DrawRect(2, 2, w - 4, h - 4)
+					EasyChat.DrawWindowBox(2, 2, w - 4, h - 4, EasyChat.TextColor, nil, true, true, true, true)
 				end
-
-				surface.SetDrawColor(EasyChat.TabOutlineColor)
-				surface.DrawOutlinedRect(0, 0, w, h)
 			end
 
 			local function button_paint(self, w, h)
-				surface.SetDrawColor(EasyChat.TabColor)
-				surface.DrawRect(0, 0, w, h)
-				surface.SetDrawColor(EasyChat.TabOutlineColor)
-				surface.DrawOutlinedRect(0, 0, w, h)
-
-				if self:IsHovered() then
-					surface.SetDrawColor(EasyChat.TextColor)
-					surface.DrawOutlinedRect(0, 0, w, h)
-				end
+				paint_macro_button(self, w, h, EasyChat.TabColor)
 			end
 
 			self.PerChar:SetTextColor(EasyChat.TextColor)
@@ -249,25 +243,18 @@ local MACRO_TAB = {
 
 		if not EasyChat.UseDermaSkin then
 			self.Search.Paint = function(self, w, h)
-				surface.SetDrawColor(EasyChat.OutlayColor)
-				surface.DrawRect(0, 0, w, h)
-				surface.SetDrawColor(EasyChat.TabOutlineColor)
-				surface.DrawOutlinedRect(0, 0, w, h)
-
+				EasyChat.DrawControlBox(w, h, EasyChat.OutlayColor, EasyChat.TabOutlineColor)
 				self:DrawTextEntryText(color_white, EasyChat.OutlayColor, color_white)
 			end
 
-			self.AddMacro:SetTextColor(EasyChat.TextColor)
+			self.AddMacro:SetText("")
 			self.AddMacro.Paint = function(self, w, h)
-				surface.SetDrawColor(EasyChat.OutlayColor)
-				surface.DrawRect(0, 0, w, h)
-				surface.SetDrawColor(EasyChat.TabOutlineColor)
-				surface.DrawOutlinedRect(0, 0, w, h)
+				paint_macro_button(self, w, h, EasyChat.OutlayColor)
 
-				if self:IsHovered() then
-					surface.SetDrawColor(EasyChat.TextColor)
-					surface.DrawOutlinedRect(0, 0, w, h)
-				end
+				local cx, cy = math.floor(w / 2), math.floor(h / 2)
+				surface.SetDrawColor(EasyChat.TextColor)
+				surface.DrawRect(cx - 3, cy, 7, 1)
+				surface.DrawRect(cx, cy - 3, 1, 7)
 			end
 
 			local scrollbar = self.List:GetVBar()
@@ -278,9 +265,7 @@ local MACRO_TAB = {
 			end
 
 			scrollbar.btnGrip.Paint = function(self, w, h)
-				local outlay_col = EasyChat.OutlayColor
-				surface.SetDrawColor(outlay_col.r, outlay_col.g, outlay_col.b, 150)
-				surface.DrawRect(0, 0, w, h)
+				EasyChat.DrawControlBox(w, h, ColorAlpha(EasyChat.OutlayColor, 150))
 			end
 		end
 	end,
