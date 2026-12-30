@@ -182,10 +182,8 @@ function PANEL:Init()
 	self.GetLastColorChange = function(_) return last_color end
 end
 
-local dhtml_think = vgui.GetControlTable("DHTML").Think
-
 function PANEL:Think()
-	dhtml_think(self)
+	vgui.GetControlTable("DHTML").Think(self)
 
 	if not self:IsLoading() then
 		-- Chromium can miss mouse leave and release events outside the panel
