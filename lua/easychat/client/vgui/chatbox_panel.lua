@@ -51,7 +51,7 @@ local CHATBOX = {
 		--[[self.BtnDonate:SetSize(30, 29)
 		self.BtnDonate:SetZPos(10)
 		self.BtnDonate:SetText("")
-		self.BtnDonate:SetTooltip("Donate")
+		self.BtnDonate:SetTooltip("Поддержать проект")
 		self.BtnDonate:SetImage("icon16/heart.png")
 		self.BtnDonate.DoClick = function()
 			gui.OpenURL("https://paypal.me/easychat")
@@ -59,7 +59,7 @@ local CHATBOX = {
 
 		self.BtnDonate.DoRightClick = function(self)
 			local donate_menu = DermaMenu()
-			donate_menu:AddOption("Hide", function()
+			donate_menu:AddOption("Скрыть", function()
 				cookie.Set("ECShowDonateButton", "1")
 				self:Hide()
 			end)
@@ -92,7 +92,7 @@ local CHATBOX = {
 			local tabs_menu = DermaMenu()
 
 			if not tab_class_blacklist[self.m_pPanel.ClassName] then
-				tabs_menu:AddOption("Hide Tab", function()
+				tabs_menu:AddOption("Скрыть вкладку", function()
 					if not IsValid(self) then return end
 					self:SetVisible(false)
 				end):SetIcon("icon16/plugin_delete.png")

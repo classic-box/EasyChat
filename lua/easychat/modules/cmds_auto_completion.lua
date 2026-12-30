@@ -35,11 +35,11 @@ if CLIENT then
 	if istable(_G.ulx) and istable(_G.ULib) then
 		local categories = ulx.cmdsByCategory
 		local ulx_args_lookup = {
-			[ULib.cmds.NumArg] = "Number",
+			[ULib.cmds.NumArg] = "Число",
 			[ULib.cmds.BoolArg] = "1/0",
-			[ULib.cmds.PlayersArg] = "Players",
-			[ULib.cmds.PlayerArg] = "Player",
-			[ULib.cmds.StringArg] = "Text",
+			[ULib.cmds.PlayersArg] = "Игроки",
+			[ULib.cmds.PlayerArg] = "Игрок",
+			[ULib.cmds.StringArg] = "Текст",
 		}
 
 		local function generate_ulx_cmds_lookup()

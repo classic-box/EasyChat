@@ -130,7 +130,7 @@ local EDITOR = {
 		self.Canvas:SetSize(300, 200)
 		self.Canvas:SetPos(250, 140)
 
-		local mk = ec_markup.Parse("Hello World!")
+		local mk = ec_markup.Parse("Привет, мир!")
 		self.Canvas.Paint = function(_, w, h)
 			if EasyChat.UseDermaSkin then
 				surface.SetDrawColor(color_white)

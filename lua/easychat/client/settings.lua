@@ -156,14 +156,14 @@ local function create_default_settings()
 		local blocked_strings_list = setting_blocked_strings.List
 		blocked_strings_list:SetMultiSelect(true)
 		blocked_strings_list:AddColumn("ID")
-		blocked_strings_list:AddColumn("Контент")
-		blocked_strings_list:AddColumn("Паттерн")
+		blocked_strings_list:AddColumn("Текст")
+		blocked_strings_list:AddColumn("Шаблон Lua")
 
 		local function build_blocked_strings_list()
 			blocked_strings_list:Clear()
 			for i = 1, #EasyChat.BlockedStrings do
 				local blocked_str = EasyChat.BlockedStrings[i]
-				blocked_strings_list:AddLine(tostring(i), blocked_str.Content, tostring(blocked_str.IsPattern))
+				blocked_strings_list:AddLine(tostring(i), blocked_str.Content, blocked_str.IsPattern and "Да" or "Нет")
 			end
 		end
 
@@ -172,14 +172,14 @@ local function create_default_settings()
 		local setting_block_string = settings:AddSetting(category_name, "action", "Заблокировать слово")
 		setting_block_string.DoClick = function()
 			local frame
-			frame = EasyChat.AskForInput("Block a word", function(str)
+			frame = EasyChat.AskForInput("Заблокировать слово", function(str)
 				EasyChat.BlockString(str, frame.IsPattern:GetChecked())
 				build_blocked_strings_list()
 			end, false)
 
 			frame:SetTall(125)
 			frame.IsPattern = frame:Add("DCheckBoxLabel")
-			frame.IsPattern:SetText("Pattern")
+			frame.IsPattern:SetText("Шаблон Lua")
 			frame.IsPattern:Dock(FILL)
 		end
 
@@ -394,44 +394,44 @@ local function create_default_settings()
 
 		if not EasyChat.UseDermaSkin then
 			local built_in_themes = {
-				Legacy = {
+				["Классическая"] = {
 					outlay        = Color(62, 62, 62, 235),
 					outlayoutline = Color(0, 0, 0, 0),
 					tab           = Color(36, 36, 36, 235),
 					taboutline    = Color(0, 0, 0, 0),
 				},
-				Standard = EasyChat.DefaultColors,
-				Crimson = {
+				["Стандартная"] = EasyChat.DefaultColors,
+				["Багровая"] = {
 					outlay        = Color(62, 32, 32, 255),
 					outlayoutline = Color(0, 0, 0, 0),
 					tab           = Color(32, 15, 15, 255),
 					taboutline    = Color(0, 0, 0, 0),
 				},
-				Ocean = {
+				["Океан"] = {
 					outlay        = Color(30, 30, 128, 235),
 					outlayoutline = Color(0, 0, 0, 0),
 					tab           = Color(15, 15, 62, 235),
 					taboutline    = Color(0, 0, 0, 0)
 				},
-				["High Contrast"] = {
+				["Высокая контрастность"] = {
 					outlay        = Color(0, 0, 0, 255),
 					outlayoutline = Color(255, 255, 255, 255),
 					tab           = Color(0, 0, 0, 255),
 					taboutline    = Color(255, 255, 255, 255),
 				},
-				["80s"] = {
+				["80-е"] = {
 					outlay        = Color(128, 30, 128, 235),
 					outlayoutline = Color(0, 0, 0, 0),
 					tab           = Color(0, 0, 36, 255),
 					taboutline    = Color(0, 0, 0, 0),
 				},
-				Desert = {
+				["Пустыня"] = {
 					outlay        = Color(220, 100, 0, 235),
 					outlayoutline = Color(0, 0, 0, 0),
 					tab           = Color(36, 15, 0, 255),
 					taboutline    = Color(0, 0, 0, 0),
 				},
-				["Red Light"] = {
+				["Красный свет"] = {
 					outlay        = Color(220, 0, 75, 235),
 					outlayoutline = Color(0, 0, 0, 0),
 					tab           = Color(25, 25, 25, 255),
@@ -710,7 +710,7 @@ local function create_default_settings()
 		end
 
 		if EasyChat.CanUseCEFFeatures() then
-			local setting_legacy_entry = settings:AddSetting(category_name, "action", EC_LEGACY_ENTRY:GetBool() and "Использовать современный Textbox" or "Использовать устаревший Textbox")
+			local setting_legacy_entry = settings:AddSetting(category_name, "action", EC_LEGACY_ENTRY:GetBool() and "Использовать новое поле ввода" or "Использовать старое поле ввода")
 			setting_legacy_entry.DoClick = function()
 				EC_LEGACY_ENTRY:SetBool(not EC_LEGACY_ENTRY:GetBool())
 			end
@@ -1095,30 +1095,40 @@ local function create_default_settings()
 		settings:AddCategory(category_name)
 
 		local valid_languages = {
-			["Automatic"] = "auto",
+			["Автоопределение"] = "auto",
 
-			["Afrikaans"] = "af", ["Irish"] = "ga", ["Albanian"] = "sq", ["Italian"] = "it", ["Arabic"] = "ar", ["Japanese"] = "ja",
-			["Azerbaijani"] = "az", ["Kannada"] = "kn", ["Basque"] = "eu", ["Korean"] = "ko", ["Bengali"] = "bn", ["Latin"] = "la",
-			["Belarusian"] = "be", ["Latvian"] = "lv", ["Bulgarian"] =	"bg", ["Lithuanian"] = "lt", ["Catalan"] = "ca",
-			["Macedonian"] = "mk", ["Chinese Simplified"] = "zh-CN", ["Malay"] =	"ms", ["Chinese Traditional"] = "zh-TW", ["Maltese"] = "mt",
-			["Croatian"] = "hr", ["Norwegian"] = "no", ["Czech"] = "cs", ["Persian"] = "fa", ["Danish"] = "da", ["Polish"] = "pl", ["Dutch"] = "nl",
-			["Portuguese"] = "pt", ["English"] = "en", ["Romanian"] = "ro", ["Esperanto"] =	"eo", ["Russian"] = "ru", ["Estonian"] = "et", ["Serbian"] = "sr",
-			["Filipino"] = "tl", ["Slovak"] = "sk", ["Finnish"] = "fi", ["Slovenian"] =	"sl", ["French"] = "fr", ["Spanish"] = "es", ["Galician"] = "gl",
-			["Swahili"] = "sw", ["Georgian"] = "ka", ["Swedish"] = "sv", ["German"] = "de", ["Tamil"] =	"ta", ["Greek"] = "el", ["Telugu"] = "te",
-			["Gujarati"] = "gu", ["Thai"] = "th", ["Haitian Creole"] = "ht", ["Turkish"] = "tr", ["Hebrew"] = "iw", ["Ukrainian"] =	"uk", ["Hindi"] = "hi",
-			["Urdu"] = "ur", ["Hungarian"] = "hu", ["Vietnamese"] = "vi", ["Icelandic"] = "is", ["Welsh"] = "cy", ["Indonesian"] = "id", ["Yiddish"] = "yi",
+			["Африкаанс"] = "af", ["Ирландский"] = "ga", ["Албанский"] = "sq", ["Итальянский"] = "it", ["Арабский"] = "ar", ["Японский"] = "ja",
+			["Азербайджанский"] = "az", ["Каннада"] = "kn", ["Баскский"] = "eu", ["Корейский"] = "ko", ["Бенгальский"] = "bn", ["Латинский"] = "la",
+			["Белорусский"] = "be", ["Латышский"] = "lv", ["Болгарский"] =	"bg", ["Литовский"] = "lt", ["Каталанский"] = "ca",
+			["Македонский"] = "mk", ["Китайский упрощённый"] = "zh-CN", ["Малайский"] =	"ms", ["Китайский традиционный"] = "zh-TW", ["Мальтийский"] = "mt",
+			["Хорватский"] = "hr", ["Норвежский"] = "no", ["Чешский"] = "cs", ["Персидский"] = "fa", ["Датский"] = "da", ["Польский"] = "pl", ["Нидерландский"] = "nl",
+			["Португальский"] = "pt", ["Английский"] = "en", ["Румынский"] = "ro", ["Эсперанто"] =	"eo", ["Русский"] = "ru", ["Эстонский"] = "et", ["Сербский"] = "sr",
+			["Филиппинский"] = "tl", ["Словацкий"] = "sk", ["Финский"] = "fi", ["Словенский"] =	"sl", ["Французский"] = "fr", ["Испанский"] = "es", ["Галисийский"] = "gl",
+			["Суахили"] = "sw", ["Грузинский"] = "ka", ["Шведский"] = "sv", ["Немецкий"] = "de", ["Тамильский"] =	"ta", ["Греческий"] = "el", ["Телугу"] = "te",
+			["Гуджарати"] = "gu", ["Тайский"] = "th", ["Гаитянский креольский"] = "ht", ["Турецкий"] = "tr", ["Иврит"] = "iw", ["Украинский"] =	"uk", ["Хинди"] = "hi",
+			["Урду"] = "ur", ["Венгерский"] = "hu", ["Вьетнамский"] = "vi", ["Исландский"] = "is", ["Валлийский"] = "cy", ["Индонезийский"] = "id", ["Идиш"] = "yi",
 		}
 
 		local language_count = table.Count(valid_languages)
+		local lowercase = { ["Ё"] = "ё" }
+
+		for code = utf8.codepoint("А"), utf8.codepoint("Я") do
+			lowercase[utf8.char(code)] = utf8.char(code + 32)
+		end
+
+		local function language_search_key(text)
+			text = string.gsub(text, "[A-Z]", string.lower)
+			return (string.gsub(text, utf8.charpattern, lowercase))
+		end
 
 		local function build_translation_auto_complete(text_entry, is_target)
 			text_entry.GetAutoComplete = function(self, text)
-				text = string.lower(text)
+				text = language_search_key(text)
 
 				local suggestions = {}
 				for complete_name, shortcut in pairs(valid_languages) do
 					if is_target and shortcut == "auto" then continue end -- dont show auto as a target language
-					if string.match(string.lower(complete_name), text) or string.match(shortcut, text) then
+					if string.find(language_search_key(complete_name), text, 1, true) or string.find(string.lower(shortcut), text, 1, true) then
 						table.insert(suggestions, string.format("%s (%s)", shortcut, complete_name))
 					end
 				end
@@ -1178,7 +1188,7 @@ local function create_default_settings()
 					surface.PlaySound("buttons/button11.wav")
 					return
 				elseif not Ollama or not Ollama.IsRunning() then
-					notification.AddLegacy("Ollama не запущен. Пожалуйста запустите Ollama сервер", NOTIFY_ERROR, 3)
+					notification.AddLegacy("Сервер Ollama не запущен. Запустите его для перевода сообщений.", NOTIFY_ERROR, 3)
 					surface.PlaySound("buttons/button11.wav")
 					return
 				end
@@ -1206,7 +1216,7 @@ local function create_default_settings()
 				ollama_status:SetText(EasyChat.Translator:GetOllamaOutdatedText())
 				ollama_status:SetTextColor(Color(220, 0, 0))
 			elseif not Ollama or not Ollama.IsRunning() then
-				ollama_status:SetText("Ollama сервер не запущен(" .. EC_TRANSLATE_OLLAMA_URL:GetString() .. ")")
+				ollama_status:SetText("Сервер Ollama не запущен (" .. EC_TRANSLATE_OLLAMA_URL:GetString() .. ")")
 				ollama_status:SetTextColor(Color(220, 120, 0))
 			else
 				ollama_status:SetText("Ollama готов")
@@ -1255,7 +1265,7 @@ local function create_default_settings()
 			-- Title
 			local title = content:Add("DLabel")
 			title:SetPos(10, y_offset)
-			title:SetText("Следуйте этим шагам для установки Ollama переводчика:")
+			title:SetText("Как настроить переводчик Ollama:")
 			title:SetFont("DermaDefaultBold")
 			title:SetTextColor(EasyChat.TextColor)
 			title:SizeToContents()
@@ -1264,7 +1274,7 @@ local function create_default_settings()
 			-- What is Ollama explanation
 			local ollama_explanation = content:Add("DLabel")
 			ollama_explanation:SetPos(10, y_offset)
-			ollama_explanation:SetText("Ollama — это локальный AI сервер, который запускает языковые модели (LLM) на вашем компьютере.")
+			ollama_explanation:SetText("Ollama - локальный сервер для запуска языковых моделей на вашем компьютере.")
 			ollama_explanation:SetTextColor(EasyChat.TextColor)
 			ollama_explanation:SizeToContents()
 			y_offset = y_offset + 20
@@ -1279,7 +1289,7 @@ local function create_default_settings()
 			-- Step 1
 			local step1_title = content:Add("DLabel")
 			step1_title:SetPos(10, y_offset)
-			step1_title:SetText("Step 1: Установите gm_ollama модуль")
+			step1_title:SetText("Шаг 1. Установите модуль gm_ollama")
 			step1_title:SetFont("DermaDefaultBold")
 			step1_title:SetTextColor(EasyChat.TextColor)
 			step1_title:SizeToContents()
@@ -1324,7 +1334,7 @@ local function create_default_settings()
 			-- Step 2
 			local step2_title = content:Add("DLabel")
 			step2_title:SetPos(10, y_offset)
-			step2_title:SetText("Step 2: Установите сервер Ollama")
+			step2_title:SetText("Шаг 2. Установите сервер Ollama")
 			step2_title:SetFont("DermaDefaultBold")
 			step2_title:SetTextColor(EasyChat.TextColor)
 			step2_title:SizeToContents()
@@ -1348,7 +1358,7 @@ local function create_default_settings()
 			-- Step 3
 			local step3_title = content:Add("DLabel")
 			step3_title:SetPos(10, y_offset)
-			step3_title:SetText("Step 3: Установить модель перевода")
+			step3_title:SetText("Шаг 3. Установите модель перевода")
 			step3_title:SetFont("DermaDefaultBold")
 			step3_title:SetTextColor(EasyChat.TextColor)
 			step3_title:SizeToContents()
@@ -1379,7 +1389,7 @@ local function create_default_settings()
 			-- Step 4
 			local step4_title = content:Add("DLabel")
 			step4_title:SetPos(10, y_offset)
-			step4_title:SetText("Step 4: Перезапустить EasyChat")
+			step4_title:SetText("Шаг 4. Перезапустите EasyChat")
 			step4_title:SetFont("DermaDefaultBold")
 			step4_title:SetTextColor(EasyChat.TextColor)
 			step4_title:SizeToContents()
@@ -1403,7 +1413,7 @@ local function create_default_settings()
 			-- Final note
 			local final_note = content:Add("DLabel")
 			final_note:SetPos(10, y_offset)
-			final_note:SetText("После выполнения этих шагов индикатор состояния выше должен показывать 'Ollama ready'.")
+			final_note:SetText("После настройки индикатор состояния выше должен показывать «Ollama готов».")
 			final_note:SetFont("DermaDefaultBold")
 			final_note:SetTextColor(EasyChat.TextColor)
 			final_note:SizeToContents()

@@ -207,11 +207,11 @@ chathud:RegisterPart("flash", flash_part, "%<(flash)%>")
 ]]-------------------------------------------------------------------------------
 local alpha_part = {
 	Alpha = 255,
-	Usage = "<flash> или <flash=alpha>",
+	Usage = "<a=alpha>",
 	OkInNicks = false,
 	Examples = {
-		"<flash=155>Становлюсь полупрозрачным",
-		"<flash>Становлюсь полностью прозрачным",
+		"<a=155>Полупрозрачный текст",
+		"<a=255>Непрозрачный текст",
 	}
 }
 
@@ -447,7 +447,7 @@ local z_rotate_part = {
 	Usage = "<zrotate=angle> или <zrotate=expression>",
 	Examples = {
 		"<zrotate=90>:) :D",
-		"<zrotate=t()*300>zoom zoom I rotate"
+		"<zrotate=t()*300>Ух, как я кручусь!"
 	}
 }
 
@@ -663,7 +663,7 @@ local carat_colors = {
 }
 
 local carat_color_part = {
-	Usage = "^number or <caratcol=number>",
+	Usage = "^number или <caratcol=number>",
 	Examples = {
 		"^5это голубой",
 		"^13это красный"
@@ -783,7 +783,7 @@ local mc_colors = {
 }
 
 local mc_color_part = {
-	Usage = "&value or <mccol=value>",
+	Usage = "&value или <mccol=value>",
 	Examples = {
 		"&6это оранжевый",
 		"&eэто желтый"

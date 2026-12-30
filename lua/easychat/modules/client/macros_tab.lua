@@ -158,7 +158,7 @@ local MACRO_PANEL = {
 			macro_processor.Macros[self.MacroName] = macro
 		end
 
-		local str = string.format("<%s>Hello World!", self.MacroName)
+		local str = string.format("<%s>Привет, мир!", self.MacroName)
 		str = macro_processor:ProcessString(str)
 
 		self.Markup = ec_markup.AdvancedParse(str, {

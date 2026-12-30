@@ -22,7 +22,7 @@ local MAIN_TAB = {
 		end
 
 		self.BtnSwitch = self:Add("DButton")
-		self.BtnSwitch:SetText("Say")
+		self.BtnSwitch:SetText("Чат")
 		self.BtnSwitch:SetFont("EasyChatFont")
 		self.BtnSwitch:SetTall(25)
 		self.BtnSwitch:SizeToContentsX(20)
