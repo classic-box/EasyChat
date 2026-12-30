@@ -18,7 +18,6 @@ local CHATBOX = {
 		self.btnMinim:Hide()
 
 		self.BtnClose = self:Add("DButton")
-		self.BtnMaxim = self:Add("DButton")
 		self.BtnSettings = self:Add("DButton")
 		--self.BtnDonate = self:Add("DButton")
 		self.Tabs = self:Add("DPropertySheet")
@@ -30,26 +29,6 @@ local CHATBOX = {
 		self.BtnClose:SetFont("DermaDefaultBold")
 		self.BtnClose:SetText("X")
 		self.BtnClose:SetTooltip("Закрыть")
-
-		self.BtnMaxim:SetSize(30, 33)
-		self.BtnMaxim:SetZPos(10)
-		self.BtnMaxim:SetFont("DermaLarge")
-		self.BtnMaxim:SetText("▭")
-		self.BtnMaxim:SetTooltip("Развернуть")
-		self.BtnMaxim.IsFullScreen = false
-		self.BtnMaxim.DoClick = function(self)
-			if not self.IsFullScreen then
-				local x, y, w, h = frame:GetBounds()
-				self.Before = { x = x, y = y, w = w, h = h }
-				frame:SetSize(ScrW(), ScrH())
-				frame:SetPos(0, 0)
-				self.IsFullScreen = true
-			else
-				frame:SetPos(self.Before.x, self.Before.y)
-				frame:SetSize(self.Before.w, self.Before.h)
-				self.IsFullScreen = false
-			end
-		end
 
 		self.BtnSettings:SetSize(30, 29)
 		self.BtnSettings:SetZPos(10)
@@ -201,14 +180,12 @@ local CHATBOX = {
 
 		if not EasyChat.UseDermaSkin then
 			self.BtnClose:SetTextColor(EasyChat.TextColor) --Color(200, 20, 20))
-			self.BtnMaxim:SetTextColor(EasyChat.TextColor) --Color(125, 125, 125))
 
 			EasyChat.BlurPanel(self, 6, 0, -13, -5)
 			self.Paint = function(self, w, h)
 				EasyChat.DrawWindowBox(6, 0, w - 13, 28, EasyChat.OutlayColor, EasyChat.OutlayOutlineColor, true, true)
 			end
 
-			self.BtnMaxim.Paint = function() end
 			self.BtnClose.Paint = function() end
 			self.BtnSettings.Paint = function() end
 			--self.BtnDonate.Paint = function() end
@@ -223,8 +200,7 @@ local CHATBOX = {
 	PerformLayout = function(self, w, h)
 		self.Tabs:SetSize(w - 13, h - 11)
 		--self.BtnDonate:SetPos(w - self.BtnDonate:GetWide() - 93, -1)
-		self.BtnSettings:SetPos(w - self.BtnSettings:GetWide() - 64, -1)
-		self.BtnMaxim:SetPos(w - self.BtnMaxim:GetWide() - 35, -5)
+		self.BtnSettings:SetPos(w - self.BtnSettings:GetWide() - 35, -1)
 		self.BtnClose:SetPos(w - self.BtnClose:GetWide() - 6, -2)
 	end
 }
