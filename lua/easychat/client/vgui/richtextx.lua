@@ -1,6 +1,5 @@
 local color_white = color_white
 local AVERAGE_AMOUNT_OF_ELEMENTS_PER_LINE = 5
-local SCROLLBAR_WIDTH = 10
 
 local PANEL = {
 	CurrentColor = Color(255, 255, 255),
@@ -30,25 +29,25 @@ function PANEL:Init()
 				}
 
 				::-webkit-scrollbar {
-					width: ]] .. SCROLLBAR_WIDTH .. [[px;
-					background: rgba(0, 0, 0, 0.25);
+					width: 10px;
+					background: var(--scroll-track, rgba(0, 0, 0, 0.25));
 				}
 
 				::-webkit-scrollbar-thumb {
 					min-height: 24px;
-					border: 1px solid transparent;
-					background: rgba(255, 255, 255, 0.22);
+					border: var(--scroll-inset, 1px) solid transparent;
+					background: var(--scroll-thumb, rgba(255, 255, 255, 0.22));
 					background-clip: padding-box;
 				}
 
 				html[data-scrollbar="hover"]::-webkit-scrollbar-thumb:hover,
 				html[data-scrollbar="hover"] body::-webkit-scrollbar-thumb:hover {
-					background-color: rgba(255, 255, 255, 0.35);
+					background-color: var(--scroll-thumb, rgba(255, 255, 255, 0.35));
 				}
 
 				html[data-scrollbar="active"]::-webkit-scrollbar-thumb:active,
 				html[data-scrollbar="active"] body::-webkit-scrollbar-thumb:active {
-					background-color: rgba(255, 255, 255, 0.48);
+					background-color: var(--scroll-thumb, rgba(255, 255, 255, 0.48));
 				}
 
 				::-webkit-scrollbar-corner {
@@ -65,6 +64,10 @@ function PANEL:Init()
 
 				pre {
 					white-space: pre-line;
+					overflow-wrap: break-word;
+					overflow-wrap: anywhere;
+					box-sizing: border-box;
+					padding-right: 6px;
 					width: 100%;
 					height: 95%;
 				}
@@ -182,26 +185,56 @@ function PANEL:Init()
 	self.GetLastColorChange = function(_) return last_color end
 end
 
+local function to_srgb(value)
+	if value <= 0.0031308 then return 12.92 * value end
+	return 1.055 * value ^ (1 / 2.4) - 0.055
+end
+
+local function scrollbar_color(col, bg, alpha)
+	if alpha == 0 then
+		return "transparent"
+	end
+
+	local opacity = alpha / 255
+	local coverage = bg.a / 255
+	local css_alpha = 1
+
+	if coverage < 1 then
+		local brightness = math.max(col.r, col.g, col.b) / 255
+		css_alpha = Lerp(brightness, 1 - (1 - opacity) ^ (1 / 2.2), opacity ^ (1 / 2.2))
+	end
+
+	local function channel(fg, base)
+		local background = (base / 255) ^ 2.2 * coverage
+		local mixed = (fg / 255) ^ 2.2 * opacity + background * (1 - opacity)
+		local value = (to_srgb(mixed) - to_srgb(background) * (1 - css_alpha)) / css_alpha
+		return math.Clamp(math.floor(value * 255 + 0.5), 0, 255)
+	end
+
+	return string.format("rgba(%d,%d,%d,%f)", channel(col.r, bg.r), channel(col.g, bg.g), channel(col.b, bg.b), css_alpha)
+end
+
 function PANEL:Think()
 	vgui.GetControlTable("DHTML").Think(self)
 
-	if not self:IsLoading() then
-		-- Chromium can miss mouse leave and release events outside the panel
-		local state = ""
+	if not self:IsLoading() and not EasyChat.UseDermaSkin and EasyChat.GUI.RichText == self then
+		local col, bg = EasyChat.OutlayColor, EasyChat.TabColor
 
-		if self:IsHovered() then
-			local x, y = self:CursorPos()
-			local w, h = self:GetSize()
-
-			if x >= w - SCROLLBAR_WIDTH and x < w and y >= 0 and y < h then
-				state = input.IsMouseDown(MOUSE_LEFT) and "active" or "hover"
-			end
+		if col == self.ScrollbarColor and bg == self.ScrollbarBackground then
+			return
 		end
 
-		if state ~= self.ScrollbarState then
-			self.ScrollbarState = state
-			self:RunJavascript(string.format("document.documentElement.dataset.scrollbar = '%s';", state))
-		end
+		self:RunJavascript(string.format([[
+			(() => {
+				const style = document.documentElement.style;
+				style.setProperty("--scroll-track", "linear-gradient(to right, %s 1px, transparent 1px)");
+				style.setProperty("--scroll-inset", "0px");
+				style.setProperty("--scroll-thumb", "%s");
+			})();
+		]], scrollbar_color(col, bg, col.a), scrollbar_color(col, bg, 150)))
+
+		self.ScrollbarColor = col
+		self.ScrollbarBackground = bg
 	end
 end
 
