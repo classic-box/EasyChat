@@ -92,10 +92,7 @@ local PICKER = {
 
 				if not EasyChat.UseDermaSkin then
 					category.Paint = function(_, w, h)
-						local col = EasyChat.OutlayColor:Copy()
-						col.a = 255
-
-						EasyChat.DrawControlBox(w, h, col)
+						EasyChat.DrawControlBox(w, h, EasyChat.OutlayColor)
 					end
 				end
 
