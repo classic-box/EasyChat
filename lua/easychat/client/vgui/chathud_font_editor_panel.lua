@@ -132,8 +132,12 @@ local EDITOR = {
 
 		local mk = ec_markup.Parse("Hello World!")
 		self.Canvas.Paint = function(_, w, h)
-			surface.SetDrawColor(color_white)
-			surface.DrawOutlinedRect(0, 0, w, h)
+			if EasyChat.UseDermaSkin then
+				surface.SetDrawColor(color_white)
+				surface.DrawOutlinedRect(0, 0, w, h)
+			else
+				EasyChat.DrawControlBox(w, h, nil, color_white)
+			end
 			mk:Draw(w / 2 - mk:GetWide() / 2, h / 2 - mk:GetTall() / 2)
 		end
 
@@ -170,10 +174,7 @@ local EDITOR = {
 					col2 = Color(255 - col2.r, 255 - col2.g, 255 - col2.b, 255 - col2.a)
 				end
 
-				surface.SetDrawColor(col1)
-				surface.DrawRect(0, 0, w, h)
-				surface.SetDrawColor(col2)
-				surface.DrawOutlinedRect(0, 0, w, h)
+				EasyChat.DrawControlBox(w, h, col1, col2)
 			end
 
 			self.ResetFont.Paint = ECButtonPaint
@@ -183,12 +184,10 @@ local EDITOR = {
 				local checkbox = self[prop_name]
 				checkbox:SetTextColor(EasyChat.TextColor)
 				checkbox.Button.Paint = function(self, w, h)
-					surface.SetDrawColor(EasyChat.OutlayColor)
-					surface.DrawRect(0, 0, w, h)
+					EasyChat.DrawControlBox(w, h, EasyChat.OutlayColor)
 
 					if self:GetChecked() then
-						surface.SetDrawColor(EasyChat.TextColor)
-						surface.DrawRect(2, 2, w - 4, h - 4)
+						EasyChat.DrawWindowBox(2, 2, w - 4, h - 4, EasyChat.TextColor, nil, true, true, true, true)
 					end
 				end
 			end

@@ -980,8 +980,7 @@ local function create_default_settings()
 			setting_canvas:Dock(FILL)
 			setting_canvas:DockMargin(5, 10, 5, 5)
 			setting_canvas.Paint = function(_, w, h)
-				surface.SetDrawColor(color_white)
-				surface.DrawOutlinedRect(0, 0, w, h)
+				EasyChat.DrawControlBox(w, h, nil, color_white)
 
 				if mk then
 					local mk_w, mk_h = mk:GetWide(), mk:GetTall()

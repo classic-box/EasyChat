@@ -1518,8 +1518,12 @@ if CLIENT then
 				p:Dock(TOP)
 				p:DockMargin(5, 5, 5, 5)
 				p.Paint = function(_, w, h)
-					surface.SetDrawColor(EasyChat.UseDermaSkin and color_white or EasyChat.OutlayColor)
-					surface.DrawOutlinedRect(0, 0, w, h)
+					if EasyChat.UseDermaSkin then
+						surface.SetDrawColor(color_white)
+						surface.DrawOutlinedRect(0, 0, w, h)
+					else
+						EasyChat.DrawControlBox(w, h, nil, EasyChat.OutlayColor)
+					end
 				end
 
 				local title = p:Add("DLabel")
