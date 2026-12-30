@@ -91,8 +91,11 @@ local PICKER = {
 				category:SetExpanded(not no_search)
 
 				if not EasyChat.UseDermaSkin then
-					category.Header.Paint = function(_, w, h)
-						EasyChat.DrawControlBox(w, h, EasyChat.OutlayColor)
+					category.Paint = function(_, w, h)
+						local col = EasyChat.OutlayColor:Copy()
+						col.a = 255
+
+						EasyChat.DrawControlBox(w, h, col)
 					end
 				end
 
