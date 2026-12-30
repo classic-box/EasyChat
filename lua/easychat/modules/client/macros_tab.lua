@@ -111,7 +111,8 @@ local MACRO_PANEL = {
 			self.Title:SetTextColor(EasyChat.TextColor)
 
 			self.Value.Paint = function(self, w, h)
-				EasyChat.DrawControlBox(w, h, color_white)
+				surface.SetDrawColor(color_white)
+				surface.DrawRect(0, 0, w, h)
 				self:DrawTextEntryText(black_color, EasyChat.OutlayColor, black_color)
 			end
 
@@ -265,7 +266,9 @@ local MACRO_TAB = {
 			end
 
 			scrollbar.btnGrip.Paint = function(self, w, h)
-				EasyChat.DrawControlBox(w, h, ColorAlpha(EasyChat.OutlayColor, 150))
+				local col = EasyChat.OutlayColor
+				surface.SetDrawColor(col.r, col.g, col.b, 150)
+				surface.DrawRect(0, 0, w, h)
 			end
 		end
 	end,

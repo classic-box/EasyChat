@@ -28,12 +28,8 @@ local PICKER = {
 
 		local black_color = Color(0, 0, 0)
 		self.Search.Paint = function(self, w, h)
-			if EasyChat.UseDermaSkin then
-				surface_SetDrawColor(color_white)
-				surface_DrawRect(0, 0, w, h)
-			else
-				EasyChat.DrawControlBox(w, h, color_white)
-			end
+			surface_SetDrawColor(color_white)
+			surface_DrawRect(0, 0, w, h)
 			self:DrawTextEntryText(black_color, EasyChat.OutlayColor, black_color)
 		end
 
@@ -55,7 +51,9 @@ local PICKER = {
 			end
 
 			scrollbar.btnGrip.Paint = function(_, w, h)
-				EasyChat.DrawControlBox(w, h, ColorAlpha(EasyChat.OutlayColor, 150))
+				local col = EasyChat.OutlayColor
+				surface_SetDrawColor(col.r, col.g, col.b, 150)
+				surface_DrawRect(0, 0, w, h)
 			end
 		else
 			self.Paint = function(self, w, h)

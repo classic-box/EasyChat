@@ -882,13 +882,7 @@ if CLIENT then
 
 		if not EasyChat.UseDermaSkin then
 			btn.Paint = function(self, w, h)
-				surface.SetDrawColor(EasyChat.TabColor)
-				surface.DrawRect(0, 0, w, h)
-
-				if self:IsHovered() then
-					surface.SetDrawColor(color_white)
-					surface.DrawOutlinedRect(0, 0, w, h)
-				end
+				EasyChat.DrawControlBox(w, h, EasyChat.TabColor, self:IsHovered() and color_white)
 			end
 		end
 
@@ -963,23 +957,18 @@ if CLIENT then
 			btn_ok:SetColor(color_white)
 			btn_cancel:SetColor(color_white)
 
-			btn_ok.Paint = function(self, w, h)
-				surface.SetDrawColor(data.ok_btn_color or EasyChat.TabColor)
-				if self:IsHovered() then
-					surface.DrawRect(0, 0, w, h)
-				else
-					surface.DrawOutlinedRect(0, 0, w, h)
+			local function paint_choice(self, w, h)
+				local col = data.cancel_btn_color
+				if self == btn_ok then
+					col = data.ok_btn_color
 				end
+				col = col or EasyChat.TabColor
+				local hovered = self:IsHovered()
+				EasyChat.DrawControlBox(w, h, hovered and col, not hovered and col)
 			end
 
-			btn_cancel.Paint = function(self, w, h)
-				surface.SetDrawColor(data.cancel_btn_color or EasyChat.TabColor)
-				if self:IsHovered() then
-					surface.DrawRect(0, 0, w, h)
-				else
-					surface.DrawOutlinedRect(0, 0, w, h)
-				end
-			end
+			btn_ok.Paint = paint_choice
+			btn_cancel.Paint = paint_choice
 		end
 
 		frame:MakePopup()
@@ -2414,8 +2403,7 @@ if CLIENT then
 				canvas:DockMargin(0, 7, 0, 7)
 				canvas:SetTall(100)
 				canvas.Paint = function(_, w, h)
-					surface.SetDrawColor(color_white)
-					surface.DrawOutlinedRect(0, 0, w, h)
+					EasyChat.DrawControlBox(w, h, nil, color_white)
 
 					if mk then
 						mk:Draw(w / 2 - mk:GetWide() / 2, h / 2 - mk:GetTall() / 2)
@@ -2580,8 +2568,7 @@ if CLIENT then
 						end
 
 						info_panel.Paint = function(_, w, h)
-							surface.SetDrawColor(0, 0, 0, 200)
-							surface.DrawRect(0, 0, w, h)
+							EasyChat.DrawControlBox(w, h, Color(0, 0, 0, 200))
 							mk:Draw(5, 5)
 						end
 

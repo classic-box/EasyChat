@@ -28,10 +28,7 @@ function panel:Paint(w, h)
 	if EasyChat.UseDermaSkin then
 		self:old_paint(w, h)
 	else
-		surface.SetDrawColor(EasyChat.OutlayColor)
-		surface.DrawRect(0, 0, w, h)
-		surface.SetDrawColor(EasyChat.OutlayOutlineColor)
-		surface.DrawOutlinedRect(0, 0, w, h)
+		EasyChat.DrawControlBox(w, h, EasyChat.OutlayColor, EasyChat.OutlayOutlineColor)
 	end
 
 	surface.SetFont("EasyChatFont")

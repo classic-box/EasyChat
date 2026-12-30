@@ -11,7 +11,7 @@ local BLUR_CVAR = GetConVar("easychat_background_blur")
 local RADIUS = 3
 
 function EasyChat.DrawWindowBox(x, y, w, h, fill, border, tl, tr, bl, br, thickness)
-	local rndx = classicbox and classicbox.rndx
+	local rndx = not EasyChat.UseDermaSkin and classicbox and classicbox.rndx
 
 	if rndx then
 		local flags = bit.bor(tl and 0 or rndx.NO_TL, tr and 0 or rndx.NO_TR, bl and 0 or rndx.NO_BL, br and 0 or rndx.NO_BR)

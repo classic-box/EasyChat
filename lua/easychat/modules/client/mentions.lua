@@ -157,10 +157,7 @@ local function create_mention_panel()
 				col2 = Color(255 - col2.r, 255 - col2.g, 255 - col2.b, 255 - col2.a)
 			end
 
-			surface.SetDrawColor(col1)
-			surface.DrawRect(0, 0, w, h)
-			surface.SetDrawColor(col2)
-			surface.DrawOutlinedRect(0, 0, w, h)
+			EasyChat.DrawControlBox(w, h, col1, col2)
 		end
 	end
 
