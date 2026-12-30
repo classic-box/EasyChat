@@ -29,18 +29,27 @@ function PANEL:Init()
 				}
 
 				::-webkit-scrollbar {
-					height: 16px;
-					width: 16px;
-					background: rgba(0, 0, 0, 0);
+					width: 10px;
+					background: rgba(0, 0, 0, 0.25);
 				}
 
 				::-webkit-scrollbar-thumb {
-					background: rgb(180, 180, 180);
+					min-height: 24px;
+					border: 1px solid transparent;
+					background: rgba(255, 255, 255, 0.22);
+					background-clip: padding-box;
+				}
+
+				::-webkit-scrollbar-thumb:hover {
+					background-color: rgba(255, 255, 255, 0.35);
+				}
+
+				::-webkit-scrollbar-thumb:active {
+					background-color: rgba(255, 255, 255, 0.48);
 				}
 
 				::-webkit-scrollbar-corner {
-					background: rgb(180, 180, 180);
-					height: 16px;
+					background: transparent;
 				}
 
 				body {
