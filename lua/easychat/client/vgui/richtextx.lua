@@ -1,5 +1,6 @@
 local color_white = color_white
 local AVERAGE_AMOUNT_OF_ELEMENTS_PER_LINE = 5
+local SCROLLBAR_WIDTH = 10
 
 local PANEL = {
 	CurrentColor = Color(255, 255, 255),
@@ -29,7 +30,7 @@ function PANEL:Init()
 				}
 
 				::-webkit-scrollbar {
-					width: 10px;
+					width: ]] .. SCROLLBAR_WIDTH .. [[px;
 					background: rgba(0, 0, 0, 0.25);
 				}
 
@@ -40,11 +41,13 @@ function PANEL:Init()
 					background-clip: padding-box;
 				}
 
-				::-webkit-scrollbar-thumb:hover {
+				html[data-scrollbar="hover"]::-webkit-scrollbar-thumb:hover,
+				html[data-scrollbar="hover"] body::-webkit-scrollbar-thumb:hover {
 					background-color: rgba(255, 255, 255, 0.35);
 				}
 
-				::-webkit-scrollbar-thumb:active {
+				html[data-scrollbar="active"]::-webkit-scrollbar-thumb:active,
+				html[data-scrollbar="active"] body::-webkit-scrollbar-thumb:active {
 					background-color: rgba(255, 255, 255, 0.48);
 				}
 
@@ -177,6 +180,31 @@ function PANEL:Init()
 	end
 
 	self.GetLastColorChange = function(_) return last_color end
+end
+
+local dhtml_think = vgui.GetControlTable("DHTML").Think
+
+function PANEL:Think()
+	dhtml_think(self)
+
+	if not self:IsLoading() then
+		-- Chromium can miss mouse leave and release events outside the panel
+		local state = ""
+
+		if self:IsHovered() then
+			local x, y = self:CursorPos()
+			local w, h = self:GetSize()
+
+			if x >= w - SCROLLBAR_WIDTH and x < w and y >= 0 and y < h then
+				state = input.IsMouseDown(MOUSE_LEFT) and "active" or "hover"
+			end
+		end
+
+		if state ~= self.ScrollbarState then
+			self.ScrollbarState = state
+			self:RunJavascript(string.format("document.documentElement.dataset.scrollbar = '%s';", state))
+		end
+	end
 end
 
 function PANEL:AddInternalCallback(name, callback)
